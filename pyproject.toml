@@ -1,0 +1,22 @@
+[build-system]
+requires = ["hatchling>=1.26,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "loteria-navidad"
+version = "0.1.0"
+description = "CLI y servidor MCP para consultar la Lotería de Navidad"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = []
+
+[project.optional-dependencies]
+mcp = ["mcp>=1.12,<2"]
+
+[project.scripts]
+loteria-navidad = "loteria_navidad.cli:main"
+loteria-navidad-mcp = "loteria_navidad.server:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/loteria_navidad"]
