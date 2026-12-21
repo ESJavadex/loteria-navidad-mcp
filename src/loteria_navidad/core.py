@@ -1,6 +1,7 @@
 """Cliente de solo lectura y cálculo compartido por CLI y MCP."""
 import json
 import re
+from datetime import datetime, timezone
 from decimal import Decimal, ROUND_HALF_UP
 from urllib.request import urlopen
 
@@ -43,11 +44,19 @@ def header(payload, year, status=None):
     return observed
 
 
+def draw_started(payload, now=None):
+    """La fuente sigue en estado 0 hasta publicar el primer premio, aunque el sorteo ya haya empezado."""
+    try:
+        return (now or datetime.now(timezone.utc)) >= datetime.fromisoformat(payload["drawDate"])
+    except (KeyError, TypeError, ValueError):  # sin fecha, o sin zona horaria: no se afirma nada
+        return False
+
+
 def money(value):
     return str(value.quantize(Decimal(".01"), rounding=ROUND_HALF_UP))
 
 
-def check(entries, year=2026, get=fetch):
+def check(entries, year=2026, get=fetch, now=None):
     """Devuelve importes en EUR como cadenas y marca el carácter provisional."""
     if not entries or len(entries) > MAX_ENTRIES:
         raise ValueError(f"Indica entre 1 y {MAX_ENTRIES} entradas")
@@ -55,7 +64,8 @@ def check(entries, year=2026, get=fetch):
     if type(year) is not int or not 2000 <= year <= 9999:
         raise ValueError("Indica un año válido")
     try:
-        state = header(get("CurrentStatus"), year)
+        current = get("CurrentStatus")
+        state = header(current, year)
         prizes = {}
         if state:
             payload = get("")
@@ -74,6 +84,10 @@ def check(entries, year=2026, get=fetch):
     except (OSError, ValueError, KeyError, TypeError, ArithmeticError) as exc:
         raise SourceError("No se pudo leer o validar la fuente de resultados") from exc
 
+    label = {0: "not_started", 1: "partial", 2: "complete", 3: "unofficial_final", 4: "final"}[state]
+    if not state and draw_started(current, now):
+        label = "awaiting_results"
+
     rows = []
     gross_total = net_total = Decimal(0)
     for number, stake in parsed:
@@ -90,9 +104,9 @@ def check(entries, year=2026, get=fetch):
         })
     return {
         "year": year,
-        "state": {0: "not_started", 1: "partial", 2: "complete", 3: "unofficial_final", 4: "final"}[state],
+        "state": label,
         "source": SOURCE, "source_status": state,
-        "officially_verified": False,
+        "officially_verified": state == 4,  # la fuente declara haberlo contrastado con la lista de SELAE
         "total_stake_eur": money(sum(stake for _, stake in parsed)),
         "total_gross_eur": money(gross_total) if state else None,
         "total_estimated_net_eur": money(net_total) if state else None,

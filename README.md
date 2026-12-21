@@ -32,7 +32,7 @@ En clientes que admiten la configuración `mcpServers`, con
       "command": "uvx",
       "args": [
         "--from",
-        "loteria-navidad[mcp] @ git+https://github.com/ESJavadex/loteria-navidad-mcp.git@v0.1.0",
+        "loteria-navidad[mcp] @ git+https://github.com/ESJavadex/loteria-navidad-mcp.git@v0.1.1",
         "loteria-navidad-mcp"
       ]
     }
@@ -53,12 +53,15 @@ Mantén los números como cadenas para preservar los ceros iniciales.
 
 Usa [NumerosLoteriaNavidad](https://github.com/pclemente/NumerosLoteriaNavidad),
 una API comunitaria basada en RTVE. Antes de empezar, el premio es `null`, no
-cero. Durante la emisión, una cifra de cero significa que el listado aún no
+cero. Si el sorteo ya ha empezado y la fuente aún no publica nada, el estado es
+`awaiting_results`: vuelve a consultar en unos minutos. Durante la emisión, una cifra de cero significa que el listado aún no
 refleja un premio para ese número. Se protege contra resultados de otro año o
 una publicación inconsistente. El valor predeterminado es 2026; cambiar el año
 requiere que el proveedor publique el estado y los resultados de ese año.
 Los importes netos son estimaciones, con el gravamen y la exención prorrateados
-por participación. Contrasta siempre los premios y el cobro con SELAE.
+por participación. `officially_verified` solo es `true` cuando la fuente
+declara haber contrastado el listado con la lista oficial. Contrasta siempre los
+premios y el cobro con SELAE.
 
 ## Desarrollo
 

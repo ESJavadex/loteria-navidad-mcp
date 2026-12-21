@@ -9,6 +9,8 @@ from .core import check
 server = FastMCP("Lotería de Navidad", instructions=(
     "Consulta resultados no oficiales del Sorteo Extraordinario de Navidad. "
     "Cuando el estado es not_started no hay premios que cotejar. "
+    "Con awaiting_results el sorteo ya ha empezado, pero la fuente aún no publica premios: "
+    "no digas que no ha tocado nada; vuelve a consultar en unos minutos. "
     "Los números de cinco cifras se procesan localmente."
 ))
 

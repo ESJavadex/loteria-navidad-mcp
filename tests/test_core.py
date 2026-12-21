@@ -1,4 +1,5 @@
 import unittest
+from datetime import datetime
 
 from loteria_navidad.core import SourceError, check, parse_entry
 
@@ -17,6 +18,22 @@ class CoreTest(unittest.TestCase):
         result = check(["00001"], get=get)
         self.assertEqual(result["state"], "not_started")
         self.assertIsNone(result["entries"][0]["gross_eur"])
+
+    def test_started_but_source_still_empty(self):
+        def get(suffix):
+            return {"year": 2026, "status": 0, "drawDate": "2026-12-22T09:00:00+01:00"}
+        for hour, expected in [("08:59", "not_started"), ("09:00", "awaiting_results")]:
+            with self.subTest(hour=hour):
+                now = datetime.fromisoformat(f"2026-12-22T{hour}:00+01:00")
+                result = check(["00001"], get=get, now=now)
+                self.assertEqual(result["state"], expected)
+                self.assertIsNone(result["total_gross_eur"])
+
+    def test_verified_only_when_source_says_so(self):
+        for state, expected in [(2, False), (3, False), (4, True)]:
+            with self.subTest(state=state):
+                result = check(["12345"], get=fixture(state, {"year": 2026, "status": state, "12345": "200"}))
+                self.assertIs(result["officially_verified"], expected)
 
     def test_duplicate_and_tax(self):
         result = check(["00042;0,20", "00042;0.20", "00042", "55555"], get=fixture(2, {

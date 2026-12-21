@@ -38,6 +38,9 @@ def main():
         print(json.dumps(result, ensure_ascii=False, indent=2))
     elif result["state"] == "not_started":
         print(f"Navidad {args.year}: aún no ha comenzado ({len(entries)} entradas).")
+    elif result["state"] == "awaiting_results":
+        print(f"Navidad {args.year}: el sorteo ya ha empezado, pero la fuente aún no publica premios "
+              f"({len(entries)} entradas). Vuelve a consultar en unos minutos.")
     else:
         print(f"Navidad {args.year} · {result['state']} · fuente no oficial")
         for row in result["entries"]:
